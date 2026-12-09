@@ -247,7 +247,7 @@
 | 152 | <img src="swatches/152.svg" width="38" height="18" alt="#C66E55"> | `#C66E55` | SO LOVEABLE | **惹人爱的人** | 愛すべき人 | 让人不得不喜欢上你的颜色 | 好きにならずにいられないあなたの色 |  |
 | 153 | <img src="swatches/153.svg" width="38" height="18" alt="#CD6C6A"> | `#CD6C6A` | YOU'RE FANCIED | **万人迷的你** | 君はモテモテ | 不管走到哪儿都抢手的人气王色 | どこにいってもひっぱりだこの人気者色 |  |
 | 154 | <img src="swatches/154.svg" width="38" height="18" alt="#E4A1A2"> | `#E4A1A2` | PRECIOUS PAIR | **珍贵的一对** | 大事なペア | 人人憧憬的美好情侣色 | みんながあこがれる素敵なカップル色 |  |
-| 155 | <img src="swatches/155.svg" width="38" height="18" alt="#E59691"> | `#E59691` | ENCHANTED MEMORIES | **魔法回忆** | 魔法にかけられた思い出 | 如魔法般翻出、令人陶醉的两人回忆之色 | 魔法のようにうっとり取り出す、ふたりの思い出色 |  |
+| 155 | <img src="swatches/155.svg" width="38" height="18" alt="#E59691"> | `#E59691` | ENCHANTED MEMORIES | **魔法回忆** | 魔法にかけられた思い出 | 如魔法般翻出、令人陶醉的两人回忆色 | 魔法のようにうっとり取り出す、ふたりの思い出色 |  |
 | 156 | <img src="swatches/156.svg" width="38" height="18" alt="#F9BCD4"> | `#F9BCD4` | FIRST DATE | **初次约会** | 初めてのデート | 珍藏心底的特别初次约会色 | とっておきの初デート色 |  |
 | 157 | <img src="swatches/157.svg" width="38" height="18" alt="#E6B7D5"> | `#E6B7D5` | SUGAR KISSES | **糖般的吻** | お砂糖のようなキス | 香甜又刺激，怦然心动的吻色 | 甘くて刺激的なときめきキス色 |  |
 | 158 | <img src="swatches/158.svg" width="38" height="18" alt="#F09BA5"> | `#F09BA5` | COLLEGE CRUSH | **大学热恋** | 大学の熱恋 | 爱意爆棚的大学校园恋情色 | ラブ炸裂なキャンパスの恋色 |  |
@@ -301,7 +301,7 @@
 | 196 | <img src="swatches/196.svg" width="38" height="18" alt="#5D6C6B"> | `#5D6C6B` | FOREST STRETCH | **森林伸展** | 森でのストレッチ | 万籁俱寂、屏息凝神的森林精灵色 | 静寂が張りつめた森の精の色 |  |
 | 197 | <img src="swatches/197.svg" width="38" height="18" alt="#D8D467"> | `#D8D467` | BUTTERNUT HARVEST | **黄南瓜丰收** | 黄色いかぼちゃの収穫 | 香甜温柔的奶油南瓜硕果色 | 甘く優しいバターナッツかぼちゃの実り色 |  |
 | 198 | <img src="swatches/198.svg" width="38" height="18" alt="#CFAA96"> | `#CFAA96` | COOKIE DOUGH | **曲奇面团** | クッキーのタネ | 送进烤箱前还在抗拒的曲奇面团色 | オーブンに入れる前に抵抗するクッキー生地の色 |  |
-| 199 | <img src="swatches/199.svg" width="38" height="18" alt="#CD6267"> | `#CD6267` | MERRY MERLOT | **欢快红酒** | 陽気な赤ワイン | Merci！产自波尔多的欢快红酒色 | メルシー！ ボルドー生まれの陽気な赤ワイン色 |  |
+| 199 | <img src="swatches/199.svg" width="38" height="18" alt="#CD6267"> | `#CD6267` | MERRY MERLOT | **欢快红酒** | 陽気な赤ワイン | 多谢！产自波尔多的欢快红酒色 | メルシー！ ボルドー生まれの陽気な赤ワイン色 |  |
 | 200 | <img src="swatches/200.svg" width="38" height="18" alt="#A03347"> | `#A03347` | GLAZED CHERRY | **糖浆樱桃** | シロップ漬けのチェリー | 泡在糖浆里的甜蜜犒赏樱桃色 | シロップにつけた甘いごほうびのチェリー色 |  |
 
 <h3 id="theme-11">11. 甜点（SWEETS）｜No.201–220</h3>
