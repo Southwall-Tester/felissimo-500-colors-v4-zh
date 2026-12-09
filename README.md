@@ -247,11 +247,11 @@
 | 152 | <img src="swatches/152.svg" width="38" height="18" alt="#C66E55"> | `#C66E55` | SO LOVEABLE | **惹人爱的人** | 愛すべき人 | 让人不得不喜欢上你的颜色 | 好きにならずにいられないあなたの色 |  |
 | 153 | <img src="swatches/153.svg" width="38" height="18" alt="#CD6C6A"> | `#CD6C6A` | YOU'RE FANCIED | **万人迷的你** | 君はモテモテ | 不管走到哪儿都抢手的人气王色 | どこにいってもひっぱりだこの人気者色 |  |
 | 154 | <img src="swatches/154.svg" width="38" height="18" alt="#E4A1A2"> | `#E4A1A2` | PRECIOUS PAIR | **珍贵的一对** | 大事なペア | 人人憧憬的美好情侣色 | みんながあこがれる素敵なカップル色 |  |
-| 155 | <img src="swatches/155.svg" width="38" height="18" alt="#E59691"> | `#E59691` | ENCHANTED MEMORIES | **魔法回忆** | 魔法にかけられた思い出 | 如施魔法般陶醉翻开的两人回忆色 | 魔法のようにうっとり取り出す、ふたりの思い出色 |  |
+| 155 | <img src="swatches/155.svg" width="38" height="18" alt="#E59691"> | `#E59691` | ENCHANTED MEMORIES | **魔法回忆** | 魔法にかけられた思い出 | 如魔法般翻出、令人陶醉的两人回忆之色 | 魔法のようにうっとり取り出す、ふたりの思い出色 |  |
 | 156 | <img src="swatches/156.svg" width="38" height="18" alt="#F9BCD4"> | `#F9BCD4` | FIRST DATE | **初次约会** | 初めてのデート | 珍藏心底的特别初次约会色 | とっておきの初デート色 |  |
 | 157 | <img src="swatches/157.svg" width="38" height="18" alt="#E6B7D5"> | `#E6B7D5` | SUGAR KISSES | **糖般的吻** | お砂糖のようなキス | 香甜又刺激，怦然心动的吻色 | 甘くて刺激的なときめきキス色 |  |
 | 158 | <img src="swatches/158.svg" width="38" height="18" alt="#F09BA5"> | `#F09BA5` | COLLEGE CRUSH | **大学热恋** | 大学の熱恋 | 爱意爆棚的大学校园恋情色 | ラブ炸裂なキャンパスの恋色 |  |
-| 159 | <img src="swatches/159.svg" width="38" height="18" alt="#E7A796"> | `#E7A796` | BUTTER HALF | **分半黄油** | 半分このバター | 与挚爱另一半分享的蛋糕色 | ベターハーフなあなたと分かち合うケーキの色 |  |
+| 159 | <img src="swatches/159.svg" width="38" height="18" alt="#E7A796"> | `#E7A796` | BUTTER HALF | **分半黄油** | 半分このバター | 和心爱的另一半分享的蛋糕色 | ベターハーフなあなたと分かち合うケーキの色 |  |
 | 160 | <img src="swatches/160.svg" width="38" height="18" alt="#F4C1A1"> | `#F4C1A1` | TENDER SOUL | **温柔心怀** | やさしい心 | 原谅与接纳彼此一切的包容之色 | お互いのすべてを許し合う包容の色 |  |
 
 <h3 id="theme-09">09. 清晨（MORNING）｜No.161–180</h3>
