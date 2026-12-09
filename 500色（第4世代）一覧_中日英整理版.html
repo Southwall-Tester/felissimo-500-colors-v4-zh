@@ -299,11 +299,10 @@
       <option value="">全部 25 个主题（500色）</option><option value="Spring">01. 春日 / Spring (No.1-20)</option><option value="Wanderlust">02. 旅心 / Wanderlust (No.21-40)</option><option value="Fun">03. 欢趣 / Fun (No.41-60)</option><option value="Summer">04. 盛夏 / Summer (No.61-80)</option><option value="URBAN">05. 都会 / URBAN (No.81-100)</option><option value="Atelier">06. 画室 / Atelier (No.101-120)</option><option value="Autumn">07. 金秋 / Autumn (No.121-140)</option><option value="Love">08. 爱恋 / Love (No.141-160)</option><option value="MORNING">09. 清晨 / MORNING (No.161-180)</option><option value="HAPPY WINTER">10. 欢愉冬日 / HAPPY WINTER (No.181-200)</option><option value="SWEETS">11. 甜点 / SWEETS (No.201-220)</option><option value="FRUITFUL">12. 鲜果 / FRUITFUL (No.221-240)</option><option value="MOOD">13. 心绪 / MOOD (No.241-260)</option><option value="TROPICAL">14. 热带 / TROPICAL (No.261-280)</option><option value="HOME">15. 温馨家园 / HOME (No.281-300)</option><option value="FOREST">16. 森林 / FOREST (No.301-320)</option><option value="SOPHISTICATED">17. 雅致 / SOPHISTICATED (No.321-340)</option><option value="EVENING">18. 暮色 / EVENING (No.341-360)</option><option value="BLISS">19. 至福 / BLISS (No.361-380)</option><option value="GRACE">20. 优雅 / GRACE (No.381-400)</option><option value="COMFORT">21. 惬意 / COMFORT (No.401-420)</option><option value="SERENITY">22. 静谧 / SERENITY (No.421-440)</option><option value="MIDNIGHT">23. 午夜 / MIDNIGHT (No.441-460)</option><option value="PARTY">24. 派对 / PARTY (No.461-480)</option><option value="STARLIGHT">25. 星光 / STARLIGHT (No.481-500)</option>
     </select>
     <select id="noteSelect" onchange="filterTable()">
-      <option value="ALL">全部材质/备注</option>
+      <option value="ALL">全部材质</option>
       <option value="NORMAL">常规色</option>
       <option value="金属色">金属色 (メタリック)</option>
       <option value="荧光色">荧光色 (蛍光色)</option>
-      <option value="玫瑰品种">玫瑰品种 (バラの品種)</option>
     </select>
     <button type="button" onclick="toggleJa()" id="toggleJaBtn">隐藏日文原名列</button>
     <button type="button" onclick="resetFilters()">重置筛选</button>
@@ -507,7 +506,7 @@
         <td class="col-ja-long" data-title="日文名(信息卡)">待ち遠しい雛あられの雲の色</td>
         <td class="col-note" data-title="备注"></td>
       </tr>
-      <tr data-theme="Spring" data-note="玫瑰品种">
+      <tr data-theme="Spring" data-note="">
         <td class="col-no" data-title="No.">16</td>
         <td class="col-theme" data-title="主题"><span class="theme-zh">春日</span><span class="theme-en">Spring</span></td>
         <td class="col-swatch" data-title="色块" onclick="copyHex('#ECB5D3')" title="点击复制色值 #ECB5D3"><div class="swatch" style="background:#ecb5d3"></div></td>
@@ -517,7 +516,7 @@
         <td class="col-ja-short" data-title="日文名(INS)">幻の青バラ</td>
         <td class="col-zh-long" data-title="中文诗意名">梦幻蓝玫瑰的花瓣色</td>
         <td class="col-ja-long" data-title="日文名(信息卡)">幻の青バラの花びらの色</td>
-        <td class="col-note" data-title="备注"><span class="badge badge-rose">玫瑰品种 / バラの品種</span></td>
+        <td class="col-note" data-title="备注"></td>
       </tr>
       <tr data-theme="Spring" data-note="">
         <td class="col-no" data-title="No.">17</td>

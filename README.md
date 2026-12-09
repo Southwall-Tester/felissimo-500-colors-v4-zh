@@ -4,7 +4,7 @@
 
 ## 在线浏览
 
-开启 GitHub Pages 后可直接在线搜索、按 25 个主题或特殊材质（金属色 / 荧光色 / 玫瑰品种）筛选，并点击任意色块或色值一键复制 HEX 代码：
+开启 GitHub Pages 后可直接在线搜索、按 25 个主题或特殊材质（金属色 / 荧光色）筛选，并点击任意色块或色值一键复制 HEX 代码：
 
 - 在线色卡页面：`https://Southwall-Tester.github.io/felissimo-500-colors-v4-zh/`
 
