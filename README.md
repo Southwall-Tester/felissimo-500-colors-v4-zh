@@ -6,7 +6,7 @@
 ## 🎨 收录内容
 FELISSIMO（芬理希梦）500色彩色铅笔 · 第4代 TOKYO SEEDS 全 25 个主题、500 种颜色的非官方整理与简体中文精翻版（中日英对照）。  
 - 👉 **[点击打开在线交互色卡](https://southwall-tester.github.io/felissimo-500-colors-v4-zh/)**  
-- 也欢迎前往我制作的color-atlas-zh项目，一个多色池中文色彩图鉴与设计工作台 **[点击前往color-atlas-zh](https://github.com/Southwall-Tester/color-atlas-zh)** 👈
+- 也欢迎前往我制作的 color-atlas-zh 项目，一个多色池中文色彩图鉴与设计工作台 **[点击前往 color-atlas-zh ](https://github.com/Southwall-Tester/color-atlas-zh)** 👈
 
 ## 在线交互功能亮点
 
