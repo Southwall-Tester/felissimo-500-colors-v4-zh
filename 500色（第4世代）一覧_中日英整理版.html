@@ -476,65 +476,43 @@
     </details>
   </header>
 
-  <section class="rgb-panel">
-    <div class="rgb-header">
-      <h2>按 RGB / HEX 查找最相近颜色</h2>
-      <span>输入 R/G/B（0–255）、粘贴 <code>239, 120, 126</code> / <code>#EF787E</code> 或点色块取色，按视觉相似度（CIEDE2000）从高到低排列</span>
-    </div>
-    <div class="rgb-controls">
-      <input type="color" id="rgbPicker" class="rgb-picker" value="#ef787e" title="点击打开取色器" oninput="onPickerChange()">
-      <label class="rgb-field">R <input type="number" id="inR" min="0" max="255" value="239" oninput="onRgbNumInput()" onkeydown="if(event.key==='Enter')searchByRgb()"></label>
-      <label class="rgb-field">G <input type="number" id="inG" min="0" max="255" value="120" oninput="onRgbNumInput()" onkeydown="if(event.key==='Enter')searchByRgb()"></label>
-      <label class="rgb-field">B <input type="number" id="inB" min="0" max="255" value="126" oninput="onRgbNumInput()" onkeydown="if(event.key==='Enter')searchByRgb()"></label>
-      <input type="text" id="rgbQuick" class="rgb-quick" placeholder="快捷输入：239, 120, 126 或 #EF787E" oninput="onQuickInput()" onkeydown="if(event.key==='Enter')searchByRgb()">
-      <select id="topKSelect" onchange="if(rgbActive)searchByRgb()">
-        <option value="5">前 5 个候选</option>
-        <option value="10" selected>前 10 个候选</option>
-        <option value="20">前 20 个候选</option>
-        <option value="50">前 50 个候选</option>
-        <option value="500">全部 500 色排序</option>
-      </select>
-      <button type="button" class="btn-primary" onclick="searchByRgb()">查找相近颜色</button>
-      <button type="button" onclick="clearRgbResults()">收起结果</button>
-    </div>
-    <div class="rgb-error" id="rgbError"></div>
-    <div class="rgb-results" id="rgbResults">
-      <div class="rgb-target-bar" id="rgbTargetBar"></div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:56px;text-align:center;">排名</th>
-              <th style="width:84px;">目标 / 候选</th>
-              <th style="width:88px;">相似度</th>
-              <th style="width:64px;text-align:center;">No.</th>
-              <th style="width:110px;">主题</th>
-              <th style="width:130px;">HEX / RGB</th>
-              <th>中文简名</th>
-              <th>中文诗意长名</th>
-              <th>英文名 / 日文简名</th>
-            </tr>
-          </thead>
-          <tbody id="rgbResultBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
   <div class="toolbar">
-    <input type="text" id="searchInput" placeholder="搜索色号、HEX、中文译名、英文名或日文原名…" oninput="filterTable()">
-    <select id="themeSelect" onchange="filterTable()">
+    <input type="color" id="rgbPicker" class="rgb-picker" value="#ef787e" title="点击取色查找最相近颜色" oninput="onPickerChange()">
+    <input type="text" id="searchInput" placeholder="搜名称/色号，或输 RGB (241,140,75) / HEX (#F18C4B) 查相近色…" oninput="handleSearch()">
+    <select id="themeSelect" onchange="handleSearch()">
       <option value="">全部 25 个主题（500色）</option><option value="Spring">01. 春日 / Spring (No.1-20)</option><option value="Wanderlust">02. 旅心 / Wanderlust (No.21-40)</option><option value="Fun">03. 欢趣 / Fun (No.41-60)</option><option value="Summer">04. 盛夏 / Summer (No.61-80)</option><option value="URBAN">05. 都会 / URBAN (No.81-100)</option><option value="Atelier">06. 画室 / Atelier (No.101-120)</option><option value="Autumn">07. 金秋 / Autumn (No.121-140)</option><option value="Love">08. 爱恋 / Love (No.141-160)</option><option value="MORNING">09. 清晨 / MORNING (No.161-180)</option><option value="HAPPY WINTER">10. 欢愉冬日 / HAPPY WINTER (No.181-200)</option><option value="SWEETS">11. 甜点 / SWEETS (No.201-220)</option><option value="FRUITFUL">12. 鲜果 / FRUITFUL (No.221-240)</option><option value="MOOD">13. 心绪 / MOOD (No.241-260)</option><option value="TROPICAL">14. 热带 / TROPICAL (No.261-280)</option><option value="HOME">15. 温馨家园 / HOME (No.281-300)</option><option value="FOREST">16. 森林 / FOREST (No.301-320)</option><option value="SOPHISTICATED">17. 雅致 / SOPHISTICATED (No.321-340)</option><option value="EVENING">18. 暮色 / EVENING (No.341-360)</option><option value="BLISS">19. 至福 / BLISS (No.361-380)</option><option value="GRACE">20. 优雅 / GRACE (No.381-400)</option><option value="COMFORT">21. 惬意 / COMFORT (No.401-420)</option><option value="SERENITY">22. 静谧 / SERENITY (No.421-440)</option><option value="MIDNIGHT">23. 午夜 / MIDNIGHT (No.441-460)</option><option value="PARTY">24. 派对 / PARTY (No.461-480)</option><option value="STARLIGHT">25. 星光 / STARLIGHT (No.481-500)</option>
     </select>
-    <select id="noteSelect" onchange="filterTable()">
+    <select id="noteSelect" onchange="handleSearch()">
       <option value="ALL">全部材质</option>
       <option value="NORMAL">常规色</option>
       <option value="金属色">金属色 (メタリック)</option>
       <option value="荧光色">荧光色 (蛍光色)</option>
     </select>
     <button type="button" onclick="toggleJa()" id="toggleJaBtn">隐藏日文原名列</button>
-    <button type="button" onclick="resetFilters()">重置筛选</button>
+    <button type="button" onclick="resetFilters()">重置</button>
     <span class="stats" id="countStats">显示 500 / 500 色</span>
+  </div>
+
+  <div class="rgb-panel rgb-results" id="rgbResults" style="margin-top:0;border-top:none;padding-top:16px;">
+    <div class="rgb-target-bar" id="rgbTargetBar"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:56px;text-align:center;">排名</th>
+            <th style="width:84px;">目标 / 候选</th>
+            <th style="width:88px;">相似度</th>
+            <th style="width:64px;text-align:center;">No.</th>
+            <th style="width:110px;">主题</th>
+            <th style="width:130px;">HEX / RGB</th>
+            <th>中文简名</th>
+            <th>中文诗意长名</th>
+            <th>英文名 / 日文简名</th>
+          </tr>
+        </thead>
+        <tbody id="rgbResultBody"></tbody>
+      </table>
+    </div>
   </div>
 
   <div class="table-wrap">
@@ -6653,118 +6631,76 @@ const COLOR_INDEX = COLOR_DATA.map(c => {
   return { ...c, rgb, lab: rgbToLab(rgb[0], rgb[1], rgb[2]) };
 });
 
-let rgbActive = false;
+let currentTopK = 10;
 
-function setError(msg) {
-  const el = document.getElementById('rgbError');
-  if (msg) {
-    el.textContent = msg;
-    el.style.display = 'block';
-  } else {
-    el.style.display = 'none';
-  }
-}
-
-function syncPickerFromNums(r, g, b) {
-  document.getElementById('rgbPicker').value = rgbToHex(r, g, b).toLowerCase();
-}
-
-function onPickerChange() {
-  const hex = document.getElementById('rgbPicker').value;
-  const [r, g, b] = hexToRgb(hex);
-  document.getElementById('inR').value = r;
-  document.getElementById('inG').value = g;
-  document.getElementById('inB').value = b;
-  document.getElementById('rgbQuick').value = `${r}, ${g}, ${b}`;
-  setError('');
-  searchByRgb();
-}
-
-function onRgbNumInput() {
-  const r = Number(document.getElementById('inR').value);
-  const g = Number(document.getElementById('inG').value);
-  const b = Number(document.getElementById('inB').value);
-  if ([r, g, b].every(v => !isNaN(v) && v >= 0 && v <= 255)) {
-    syncPickerFromNums(r, g, b);
-    setError('');
-  }
-}
-
-function parseQuickColor(raw) {
+function parseColorInput(raw) {
   const s = raw.trim();
   if (!s) return null;
-  const hexMatch = s.match(/^#?([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/);
-  if (hexMatch) {
-    let h = hexMatch[1];
-    if (h.length === 3) h = h.split('').map(ch => ch + ch).join('');
+  // 6-digit hex (with or without #) or 3-digit hex (must start with # so "155" stays a color No. search)
+  const hex6 = s.match(/^#?([0-9a-fA-F]{6})$/);
+  if (hex6) return hexToRgb('#' + hex6[1]);
+  const hex3 = s.match(/^#([0-9a-fA-F]{3})$/);
+  if (hex3) {
+    const h = hex3[1].split('').map(ch => ch + ch).join('');
     return hexToRgb('#' + h);
   }
-  const nums = s.match(/\d+/g);
-  if (nums && nums.length === 3) {
-    const vals = nums.map(Number);
+  // RGB formats: "241, 140, 75" / "241 140 75" / "rgb(241, 140, 75)"
+  const rgbMatch = s.match(/^(?:rgba?\s*\(\s*)?(\d{1,3})\s*[,\s，]+\s*(\d{1,3})\s*[,\s，]+\s*(\d{1,3})(?:\s*\))?$/i);
+  if (rgbMatch) {
+    const vals = [Number(rgbMatch[1]), Number(rgbMatch[2]), Number(rgbMatch[3])];
     if (vals.every(v => v >= 0 && v <= 255)) return vals;
   }
   return null;
-}
-
-function onQuickInput() {
-  const parsed = parseQuickColor(document.getElementById('rgbQuick').value);
-  if (parsed) {
-    const [r, g, b] = parsed;
-    document.getElementById('inR').value = r;
-    document.getElementById('inG').value = g;
-    document.getElementById('inB').value = b;
-    syncPickerFromNums(r, g, b);
-    setError('');
-  }
 }
 
 function escHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function searchByRgb() {
-  const quickVal = document.getElementById('rgbQuick').value.trim();
-  if (quickVal) {
-    const parsed = parseQuickColor(quickVal);
-    if (parsed) {
-      document.getElementById('inR').value = parsed[0];
-      document.getElementById('inG').value = parsed[1];
-      document.getElementById('inB').value = parsed[2];
-      syncPickerFromNums(parsed[0], parsed[1], parsed[2]);
-    } else {
-      setError('无法识别快捷输入格式，请输入如 239, 120, 126、rgb(239,120,126) 或 #EF787E。');
-      return;
-    }
-  }
-  const r = Number(document.getElementById('inR').value);
-  const g = Number(document.getElementById('inG').value);
-  const b = Number(document.getElementById('inB').value);
-  if (![r, g, b].every(v => Number.isFinite(v) && v >= 0 && v <= 255)) {
-    setError('R、G、B 必须是 0 到 255 之间的数字。');
-    return;
-  }
-  setError('');
-  const ri = Math.round(r), gi = Math.round(g), bi = Math.round(b);
+function onPickerChange() {
+  const hex = document.getElementById('rgbPicker').value;
+  const [r, g, b] = hexToRgb(hex);
+  document.getElementById('searchInput').value = `rgb(${r}, ${g}, ${b})`;
+  handleSearch();
+}
+
+function changeTopK(val) {
+  currentTopK = Number(val) || 10;
+  handleSearch();
+}
+
+function renderColorMatches(rgb, th, nt) {
+  const [ri, gi, bi] = rgb.map(v => Math.round(v));
   const targetHex = rgbToHex(ri, gi, bi);
-  syncPickerFromNums(ri, gi, bi);
-
+  document.getElementById('rgbPicker').value = targetHex.toLowerCase();
   const targetLab = rgbToLab(ri, gi, bi);
-  const topK = Number(document.getElementById('topKSelect').value) || 10;
 
-  const ranked = COLOR_INDEX.map(c => {
+  const pool = COLOR_INDEX.filter(c => {
+    const matchTheme = !th || c.theme === th;
+    const rowNote = c.note_type || '';
+    const matchNote = nt === 'ALL' || (nt === 'NORMAL' ? rowNote === '' : rowNote === nt);
+    return matchTheme && matchNote;
+  });
+
+  const ranked = pool.map(c => {
     const de = ciede2000(targetLab, c.lab);
     const sim = Math.max(0, Math.min(100, 100 * Math.exp(-de / 32)));
     return { ...c, de, sim };
-  }).sort((a, b) => a.de - b.de).slice(0, topK);
+  }).sort((a, b) => a.de - b.de).slice(0, currentTopK);
 
-  rgbActive = true;
   document.getElementById('rgbTargetBar').innerHTML = `
     <span class="target-chip">
       <span class="target-dot" style="background:${targetHex}"></span>
       目标色：RGB(${ri}, ${gi}, ${bi}) · ${targetHex}
     </span>
-    <span style="color:var(--muted);">已按 CIEDE2000 视觉相似度从高到低选出前 <strong>${ranked.length}</strong> 个候选（色块左侧为目标色，右侧为候选色）</span>
+    <span style="color:var(--muted);">按 CIEDE2000 视觉相似度从高到低匹配（左目标 / 右候选）</span>
+    <select onchange="changeTopK(this.value)" style="margin-left:auto;height:32px;padding:0 10px;border:1px solid #d1d5db;border-radius:8px;font-size:0.84rem;background:#fff;">
+      <option value="5" ${currentTopK===5?'selected':''}>显示前 5 个候选</option>
+      <option value="10" ${currentTopK===10?'selected':''}>显示前 10 个候选</option>
+      <option value="20" ${currentTopK===20?'selected':''}>显示前 20 个候选</option>
+      <option value="50" ${currentTopK===50?'selected':''}>显示前 50 个候选</option>
+      <option value="500" ${currentTopK===500?'selected':''}>全部排序</option>
+    </select>
   `;
 
   const tbody = document.getElementById('rgbResultBody');
@@ -6799,29 +6735,27 @@ function searchByRgb() {
   `).join('');
 
   document.getElementById('rgbResults').style.display = 'block';
+  document.getElementById('countStats').textContent = `相似色匹配：前 ${ranked.length} / ${pool.length} 色`;
 }
 
-function clearRgbResults() {
-  rgbActive = false;
-  document.getElementById('rgbResults').style.display = 'none';
-  setError('');
-}
-
-function jumpToRow(no) {
-  resetFilters();
-  const row = document.getElementById('row-' + no);
-  if (row) {
-    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    row.classList.remove('flash-row');
-    void row.offsetWidth;
-    row.classList.add('flash-row');
-  }
-}
-
-function filterTable() {
-  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+function handleSearch() {
+  const rawQ = document.getElementById('searchInput').value.trim();
   const th = document.getElementById('themeSelect').value;
   const nt = document.getElementById('noteSelect').value;
+
+  const parsedRgb = parseColorInput(rawQ);
+  if (parsedRgb) {
+    renderColorMatches(parsedRgb, th, nt);
+    // Keep main table filtered only by theme/note so user can still jump into it
+    filterMainRows('', th, nt, false);
+    return;
+  }
+
+  document.getElementById('rgbResults').style.display = 'none';
+  filterMainRows(rawQ.toLowerCase(), th, nt, true);
+}
+
+function filterMainRows(q, th, nt, updateStats) {
   const rows = document.querySelectorAll('#tableBody tr');
   let shown = 0;
   rows.forEach(tr => {
@@ -6836,14 +6770,30 @@ function filterTable() {
       tr.style.display = 'none';
     }
   });
-  document.getElementById('countStats').textContent = `显示 ${shown} / 500 色`;
+  if (updateStats) {
+    document.getElementById('countStats').textContent = `显示 ${shown} / 500 色`;
+  }
+}
+
+function jumpToRow(no) {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('themeSelect').value = '';
+  document.getElementById('noteSelect').value = 'ALL';
+  handleSearch();
+  const row = document.getElementById('row-' + no);
+  if (row) {
+    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    row.classList.remove('flash-row');
+    void row.offsetWidth;
+    row.classList.add('flash-row');
+  }
 }
 
 function resetFilters() {
   document.getElementById('searchInput').value = '';
   document.getElementById('themeSelect').value = '';
   document.getElementById('noteSelect').value = 'ALL';
-  filterTable();
+  handleSearch();
 }
 
 function toggleJa() {
