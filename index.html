@@ -429,6 +429,110 @@
     line-height: 1.42;
   }
 
+  /* Gallery Card Grid View */
+  .gallery-grid {
+    display: none;
+    grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+    gap: 13px;
+  }
+  .color-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.14s, box-shadow 0.14s;
+  }
+  .color-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.07); }
+  .color-card-top {
+    height: 112px;
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 9px 11px;
+  }
+  .color-card-no {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.82);
+    color: #111827;
+  }
+  .color-card-hex {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.86);
+    color: #111827;
+  }
+  .color-card-sim {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(17,24,39,0.78);
+    color: #fff;
+  }
+  .color-card-body {
+    padding: 11px 13px 13px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .color-card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+  .color-card-theme {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    color: #4b5563;
+    white-space: nowrap;
+  }
+  .color-card-sub {
+    font-size: 0.76rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .color-card-long {
+    margin-top: 3px;
+    font-size: 0.81rem;
+    color: var(--subtext);
+    line-height: 1.44;
+  }
+  .color-card-foot {
+    margin-top: auto;
+    padding-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.73rem;
+    color: var(--muted);
+  }
+
   /* Single Unified Main Table */
   .table-wrap {
     background: var(--card);
@@ -607,6 +711,8 @@
         <option value="金属色">金属色</option>
         <option value="荧光色">荧光色</option>
       </select>
+      <button type="button" class="ctrl-btn active" id="viewTableBtn" onclick="setViewMode('table')" title="表格视图">表格</button>
+      <button type="button" class="ctrl-btn" id="viewGridBtn" onclick="setViewMode('grid')" title="色卡画廊视图">画廊</button>
       <button type="button" class="ctrl-btn" onclick="resetAll()">重置</button>
       <span class="ctrl-stats" id="countStats">显示 500 / 500 色</span>
     </div>
@@ -656,7 +762,7 @@
     </div>
   </section>
 
-  <div class="table-wrap">
+  <div class="table-wrap" id="tableWrap">
     <table id="mainTable">
       <thead>
         <tr>
@@ -677,6 +783,7 @@
       <tbody id="tableBody"></tbody>
     </table>
   </div>
+  <div class="gallery-grid" id="galleryGrid"></div>
 </div>
 <div id="toast"></div>
 <script>
@@ -2981,6 +3088,49 @@ function refreshGenNames() {
   syncGenUI();
 }
 
+let viewMode = 'table';
+function setViewMode(mode) {
+  viewMode = mode;
+  document.getElementById('viewTableBtn').classList.toggle('active', mode === 'table');
+  document.getElementById('viewGridBtn').classList.toggle('active', mode === 'grid');
+  document.getElementById('tableWrap').style.display = mode === 'table' ? 'block' : 'none';
+  document.getElementById('galleryGrid').style.display = mode === 'grid' ? 'grid' : 'none';
+  renderApp();
+}
+
+function renderGallery(rows, targetHex) {
+  const grid = document.getElementById('galleryGrid');
+  if (!rows.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">没有找到匹配的颜色。</div>';
+    return;
+  }
+  grid.innerHTML = rows.map((c, idx) => {
+    const topStyle = targetHex
+      ? `background:linear-gradient(90deg, ${targetHex} 0 30%, ${c.hex} 30% 100%)`
+      : `background:${c.hex}`;
+    return `
+      <div class="color-card">
+        <div class="color-card-top" style="${topStyle}" onclick="copyHex('${c.hex}')" title="点击复制色值 ${c.hex}">
+          <span class="color-card-no">No.${c.no}</span>
+          <span class="color-card-hex">${c.hex}</span>
+          ${targetHex ? `<span class="color-card-sim">#${idx + 1} · ${c.sim.toFixed(1)}%</span>` : ''}
+        </div>
+        <div class="color-card-body">
+          <div class="color-card-title">
+            <span>${escHtml(c.zh_short)}</span>
+            <span class="color-card-theme">${escHtml(c.theme_zh)}</span>
+          </div>
+          <div class="color-card-sub" title="${escHtml(c.en)} · ${escHtml(c.ja_short)}">${escHtml(c.en)} · ${escHtml(c.ja_short)}</div>
+          <div class="color-card-long">${escHtml(c.zh_long)}</div>
+          <div class="color-card-foot">
+            <span style="font-family:Consolas,monospace;">rgb(${c.rgb[0]}, ${c.rgb[1]}, ${c.rgb[2]})</span>
+            <span>${renderBadge(c.note_type)}</span>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
 function renderBadge(noteType) {
   if (noteType === '金属色') return '<span class="badge badge-metal">金属色</span>';
   if (noteType === '荧光色') return '<span class="badge badge-neon">荧光色</span>';
@@ -3047,6 +3197,12 @@ function renderApp() {
 
     if (!ranked.length) {
       tbody.innerHTML = '<tr><td colspan="12" class="empty-state">当前筛选条件下没有颜色，试试切换「全部主题」或「全部材质」。</td></tr>';
+      renderGallery([], targetHex);
+      return;
+    }
+
+    if (viewMode === 'grid') {
+      renderGallery(ranked, targetHex);
       return;
     }
 
@@ -3085,6 +3241,12 @@ function renderApp() {
 
     if (!filtered.length) {
       tbody.innerHTML = '<tr><td colspan="12" class="empty-state">没有找到匹配的颜色。试试输入色值（如 <code>#F18C4B</code> / <code>241, 140, 75</code>）或中文颜色描述（如 <code>偏灰的浅蓝绿</code>、<code>很深的暖酒红</code>）。</td></tr>';
+      renderGallery([], null);
+      return;
+    }
+
+    if (viewMode === 'grid') {
+      renderGallery(filtered, null);
       return;
     }
 
