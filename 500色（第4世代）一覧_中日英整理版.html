@@ -490,7 +490,9 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+    cursor: pointer;
   }
+  .color-card-body:hover { background: #fafafa; }
   .color-card-title {
     display: flex;
     align-items: center;
@@ -544,6 +546,47 @@
     white-space: nowrap;
   }
   .card-dl-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  /* HD Card Preview Modal */
+  .card-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(4px);
+  }
+  .card-modal.open { display: flex; }
+  .card-modal-box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    max-width: 440px;
+    width: 100%;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card-modal-img {
+    width: 100%;
+    max-height: 72vh;
+    object-fit: contain;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fafaf8;
+    display: block;
+  }
+  .card-modal-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
 
   /* Single Unified Main Table */
   .table-wrap {
@@ -797,6 +840,19 @@
     </table>
   </div>
   <div class="gallery-grid" id="galleryGrid"></div>
+</div>
+<div class="card-modal" id="cardModal" onclick="closeCardPreview()">
+  <div class="card-modal-box" onclick="event.stopPropagation()">
+    <img id="cardModalImg" class="card-modal-img" alt="高清色卡预览">
+    <div class="card-modal-bar">
+      <strong id="cardModalTitle" style="font-size:0.88rem;"></strong>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="mini-btn" id="cardModalCopyBtn">复制 HEX</button>
+        <button type="button" class="mini-btn" style="color:#1d4ed8;border-color:#93c5fd;background:#eff6ff;font-weight:600;" id="cardModalDlBtn">📥 下载高清 PNG</button>
+        <button type="button" class="mini-btn" onclick="closeCardPreview()">关闭</button>
+      </div>
+    </div>
+  </div>
 </div>
 <div id="toast"></div>
 <script>
@@ -3110,9 +3166,7 @@ function bestInk(hex) {
   return (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? '#111827' : '#FFFFFF';
 }
 
-function exportColorCardPNG(no) {
-  const c = COLOR_INDEX.find(x => x.no === no);
-  if (!c) return;
+function renderColorCardCanvas(c) {
   const W = 1080, H = 1440, pad = 64, swH = 840;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -3160,7 +3214,36 @@ function exportColorCardPNG(no) {
   ctx.fillStyle = '#9CA3AF';
   ctx.font = '600 24px "Segoe UI",sans-serif';
   ctx.fillText('FELISSIMO 500 · TOKYO SEEDS', W - pad, H - 56);
+  return canvas;
+}
 
+function previewColorCard(no) {
+  const c = COLOR_INDEX.find(x => x.no === no);
+  if (!c) return;
+  const canvas = renderColorCardCanvas(c);
+  document.getElementById('cardModalImg').src = canvas.toDataURL('image/png');
+  document.getElementById('cardModalTitle').textContent = `No.${c.no} ${c.zh_short} · ${c.hex}`;
+  document.getElementById('cardModalCopyBtn').onclick = () => copyHex(c.hex);
+  document.getElementById('cardModalDlBtn').onclick = () => {
+    const a = document.createElement('a');
+    a.download = `No${String(c.no).padStart(3, '0')}_${c.zh_short}_${c.hex.slice(1)}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    copyText(c.hex, `已下载色卡：${c.zh_short} (${c.hex})`);
+  };
+  document.getElementById('cardModal').classList.add('open');
+}
+
+function closeCardPreview() {
+  const m = document.getElementById('cardModal');
+  if (m) m.classList.remove('open');
+}
+window.addEventListener('keydown', e => { if (e.key === 'Escape') closeCardPreview(); });
+
+function exportColorCardPNG(no) {
+  const c = COLOR_INDEX.find(x => x.no === no);
+  if (!c) return;
+  const canvas = renderColorCardCanvas(c);
   const a = document.createElement('a');
   a.download = `No${String(c.no).padStart(3, '0')}_${c.zh_short}_${c.hex.slice(1)}.png`;
   a.href = canvas.toDataURL('image/png');
@@ -3195,7 +3278,7 @@ function renderGallery(rows, targetHex) {
           <span class="color-card-hex">${c.hex}</span>
           ${targetHex ? `<span class="color-card-sim">#${idx + 1} · ${c.sim.toFixed(1)}%</span>` : ''}
         </div>
-        <div class="color-card-body">
+        <div class="color-card-body" onclick="previewColorCard(${c.no})" title="点击预览高清色卡">
           <div class="color-card-title">
             <span>${escHtml(c.zh_short)}</span>
             <span class="color-card-theme">${escHtml(c.theme_zh)}</span>
@@ -3204,7 +3287,7 @@ function renderGallery(rows, targetHex) {
           <div class="color-card-long">${escHtml(c.zh_long)}</div>
           <div class="color-card-foot">
             <span style="font-family:Consolas,monospace;">rgb(${c.rgb[0]}, ${c.rgb[1]}, ${c.rgb[2]})</span>
-            <span style="display:inline-flex;align-items:center;gap:6px;">
+            <span style="display:inline-flex;align-items:center;gap:6px;" onclick="event.stopPropagation()">
               ${renderBadge(c.note_type)}
               <button type="button" class="card-dl-btn" onclick="exportColorCardPNG(${c.no})" title="下载 1080×1440 高清色卡 PNG">存图</button>
             </span>
