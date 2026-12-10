@@ -3244,7 +3244,7 @@ function renderColorCardCanvas(c) {
   ctx.textAlign = 'right';
   ctx.fillStyle = '#A8A29E';
   ctx.font = '500 21px "PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.fillText(`FELISSIMO 500 · No.${String(c.no).padStart(3, '0')} ${c.theme_zh}`, W - pad, H - 52);
+  ctx.fillText(`FELISSIMO 500 · ${c.theme_zh} · No.${String(c.no).padStart(3, '0')}`, W - pad, H - 52);
   ctx.textAlign = 'left';
   return canvas;
 }
