@@ -415,6 +415,80 @@
     border-radius: 50%;
     border: 1px solid rgba(0,0,0,0.15);
   }
+  .gen-box {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+    display: none;
+  }
+  .gen-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 0.86rem;
+  }
+  .gen-head strong {
+    color: #1e40af;
+    font-size: 0.92rem;
+  }
+  .gen-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
+  }
+  .gen-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .gen-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(37,99,235,0.08);
+  }
+  .gen-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid rgba(0,0,0,0.14);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .gen-body {
+    min-width: 0;
+    flex: 1;
+  }
+  .gen-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: #111827;
+  }
+  .gen-tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+  .gen-long {
+    margin-top: 3px;
+    font-size: 0.82rem;
+    color: #4b5563;
+    line-height: 1.45;
+  }
   .table-wrap {
     background: var(--card);
     border: 1px solid var(--border);
@@ -642,7 +716,15 @@
 
   <div class="rgb-panel rgb-results" id="rgbResults" style="margin-top:0;border-top:none;padding-top:16px;">
     <div class="rgb-target-bar" id="rgbTargetBar"></div>
-    <div class="table-wrap">
+    <div class="gen-box" id="genBox">
+      <div class="gen-head">
+        <strong id="genTitle">✨ 芬理希梦风 · 灵感候选色名</strong>
+        <span id="genSub" style="color:var(--muted);">点击任意卡片可复制色名</span>
+        <button type="button" onclick="refreshGeneratedNames()" style="margin-left:auto;height:30px;padding:0 10px;border:1px solid #bfdbfe;border-radius:6px;background:#fff;color:#1d4ed8;cursor:pointer;font-size:0.82rem;font-weight:600;">🎲 换一批灵感</button>
+      </div>
+      <div class="gen-grid" id="genGrid"></div>
+    </div>
+    <div class="table-wrap" style="margin-top:12px;">
       <table>
         <thead>
           <tr>
@@ -6841,14 +6923,26 @@ function renderColorMatches(rgb, th, nt) {
       目标色：RGB(${ri}, ${gi}, ${bi}) · ${targetHex}
     </span>
     <span style="color:var(--muted);">按 CIEDE2000 视觉相似度从高到低匹配（左目标 / 右候选）</span>
-    <select onchange="changeTopK(this.value)" style="margin-left:auto;height:32px;padding:0 10px;border:1px solid #d1d5db;border-radius:8px;font-size:0.84rem;background:#fff;">
-      <option value="5" ${currentTopK===5?'selected':''}>显示前 5 个候选</option>
-      <option value="10" ${currentTopK===10?'selected':''}>显示前 10 个候选</option>
-      <option value="20" ${currentTopK===20?'selected':''}>显示前 20 个候选</option>
-      <option value="50" ${currentTopK===50?'selected':''}>显示前 50 个候选</option>
-      <option value="500" ${currentTopK===500?'selected':''}>全部排序</option>
-    </select>
+    <span style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;">
+      <button type="button" onclick="openGeneratedNames()" style="height:32px;padding:0 10px;border:1px solid #bfdbfe;border-radius:8px;font-size:0.84rem;background:#eff6ff;color:#1d4ed8;cursor:pointer;font-weight:600;">✨ 灵感起名</button>
+      <select onchange="changeTopK(this.value)" style="height:32px;padding:0 10px;border:1px solid #d1d5db;border-radius:8px;font-size:0.84rem;background:#fff;">
+        <option value="5" ${currentTopK===5?'selected':''}>显示前 5 个候选</option>
+        <option value="10" ${currentTopK===10?'selected':''}>显示前 10 个候选</option>
+        <option value="20" ${currentTopK===20?'selected':''}>显示前 20 个候选</option>
+        <option value="50" ${currentTopK===50?'selected':''}>显示前 50 个候选</option>
+        <option value="500" ${currentTopK===500?'selected':''}>全部排序</option>
+      </select>
+    </span>
   `;
+
+  lastTargetRgb = [ri, gi, bi];
+  lastTopSim = ranked.length ? ranked[0].sim : 0;
+  genSeedOffset = 0;
+  if (lastTopSim < 85) {
+    renderGeneratedNames(true);
+  } else {
+    document.getElementById('genBox').style.display = 'none';
+  }
 
   const tbody = document.getElementById('rgbResultBody');
   tbody.innerHTML = ranked.map((c, idx) => `
@@ -6952,14 +7046,231 @@ function toggleJa() {
 
 let toastTimer = null;
 function copyHex(hex) {
+  copyText(hex, `已复制颜色代码：${hex}`);
+}
+
+function copyText(text, label) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(hex);
+    navigator.clipboard.writeText(text);
   }
   const t = document.getElementById('toast');
-  t.textContent = `已复制颜色代码：${hex}`;
+  t.textContent = label || `已复制：${text}`;
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+// --- FELISSIMO-style Color Name Generator (100% client-side) ---
+let lastTargetRgb = [239, 120, 126];
+let lastTopSim = 100;
+let genSeedOffset = 0;
+
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h = 0, s = 0, l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = ((g - b) / d + (g < b ? 6 : 0)) * 60; break;
+      case g: h = ((b - r) / d + 2) * 60; break;
+      case b: h = ((r - g) / d + 4) * 60; break;
+    }
+  }
+  return [h, s * 100, l * 100];
+}
+
+const FELISSIMO_LEXICON = {
+  white: {
+    short: ['初雪糖霜', '清晨牛奶泡', '云端羽毛', '折纸白鸽', '玻璃窗哈气', '柔光蕾丝'],
+    objects: ['绵密牛奶泡', '初雪绒毛', '刚熨好的白衬衫', '玻璃窗上的白雾', '蓬松棉花云', '微甜蛋白霜'],
+    scenes: ['冬日清晨推开窗呵出的第一口白气', '阳光刚好落在纯白床单上的懒觉晨光', '刚揭开锅盖时飘起的温热蒸汽', '落满窗台却舍不得扫去的细碎初雪'],
+    fairy: ['小雪精灵偷偷留在窗台上的足印', '天使抖落羽毛时飘过的一缕柔光', '云朵打了个哈欠呼出的软绵绵轻雾'],
+    mood: ['什么都不必多想、只想发会儿呆的留白', '刚醒来还舍不得睁眼的清透微光', '把昨天烦恼悄悄擦干净的崭新画纸']
+  },
+  gray: {
+    short: ['雨后石板', '旧日记纸', '微凉晨霭', '猫咪肚皮', '铅笔素描', '午后鸽羽'],
+    objects: ['雨后青石板', '微凉的亚麻窗帘', '绒毛蓬松的灰猫', '翻旧了的素描本', '温润鹅卵石', '壁炉余烬'],
+    scenes: ['细雨刚停时弥漫在老街巷口的轻雾', '阴天午后泡一杯热茶听雨滴敲窗的安静', '独自窝在沙发里翻看旧相册的惬意', '清晨推开门迎面扑来的微凉山风'],
+    fairy: ['森林薄雾里悄悄路过的小鹿背影', '藏在阁楼旧木箱底下的时光尘埃', '躲在云层后打瞌睡的银色月亮'],
+    mood: ['不必急着赶路、慢悠悠散步的从容', '喧闹散场后刚刚好让人安心的静谧', '像和老朋友相对无言也自在的温柔']
+  },
+  black: {
+    short: ['午夜墨水', '天鹅绒夜幕', '黑猫瞳孔', '浓缩黑巧', '静谧深海', '深夜唱片'],
+    objects: ['浓醇黑巧克力', '丝绒礼服裙摆', '刚研磨好的松烟墨', '黑胶唱片纹路', '深夜烘焙咖啡豆', '乌鸦羽翼'],
+    scenes: ['零点钟声敲响后万籁俱寂的星夜', '剧场大幕缓缓落下前一秒的屏息', '雨夜街角独自亮着暖灯的小酒馆', '深夜26点听着钟表滴答声的独处'],
+    fairy: ['黑猫踩着屋脊悄无声息跃过的剪影', '被夜风藏进斗篷里的秘密星光', '沉睡在两千米深海里的古老梦境'],
+    mood: ['把所有心事都妥帖安放的沉静夜色', '关掉灯后只属于自己的秘密宇宙', '无需言语也能彼此懂的深沉']
+  },
+  red: {
+    short: ['熟透草莓酱', '绯红丝带', '晚霞苹果', '微醺红酒', '热烈玫瑰', '糖渍山楂'],
+    objects: ['熟透的红樱桃', '微微晃动的红酒杯', '丝绒蝴蝶结', '刚摘下的红苹果', '草莓果酱', '热辣红辣椒'],
+    scenes: ['约会前夜对着镜子轻点口红的心跳', '秋日傍晚挂满枝头的丰收红果', '篝火旁烤得脸颊发烫的欢笑夜', '雨后推开木门闻到的肉桂热红酒香'],
+    fairy: ['小红帽篮子里藏着的一颗甜浆果', '火鸟掠过晚霞天际落下的一片尾羽', '玫瑰花神悄悄别在耳畔的红宝石'],
+    mood: ['藏不住的小鹿乱撞、双颊绯红的悸动', '鼓起勇气迈出第一步的炽热心跳', '“今天就偏要任性一次！”的明艳心情']
+  },
+  orange: {
+    short: ['焦糖布丁', '蜜柑果皮', '夕阳吐司', '暖阳柿子', '杏子果酱', '篝火余温'],
+    objects: ['焦香烤吐司', '剥开就爆汁的蜜柑', '融化的焦糖酱', '秋日熟透的软柿子', '刚出炉的南瓜派', '琥珀蜂蜜'],
+    scenes: ['放学回家路上铺满老街的橘子汽水晚霞', '冬日钻进暖炉被窝剥开一颗冰甜橘子', '烘培坊清晨飘出第一炉黄油面包的香气', '秋风吹过挂满灯笼的温暖夜市'],
+    fairy: ['小狐狸尾巴扫过落叶堆溅起的火星', '太阳打了个盹儿遗落在云边的余晖', '橘猫蜷在窗台晒太阳时发出的呼噜声'],
+    mood: ['只要闻到香气就瞬间治愈的踏实幸福', '像刚收到好朋友拥抱一样的融融暖意', '明天的天气一定也会放晴的乐观']
+  },
+  yellow: {
+    short: ['柠檬糖霜', '向日葵笑脸', '融化黄油', '晨间蜂蜜', '香蕉奶昔', '星尘微光'],
+    objects: ['微酸柠檬挞', '融化的幸福黄油', '金灿灿的洋槐蜜', '蓬松玉米舒芙蕾', '蒲公英绒花', '小雏菊花环'],
+    scenes: ['周末睡到自然醒时洒满窗台的暖阳', '夏日树荫下咬开冰柠檬雪糕的爽朗', '微风吹过麦田翻起金色浪花的午后', '清晨烤面包机“叮”一声弹起的欢喜'],
+    fairy: ['金丝雀在云朵枝头哼起的第一句晨歌', '小星星偷偷溜到白昼里眨了眨眼', '被阳光吻醒的向日葵伸了个大懒腰'],
+    mood: ['“今天肯定会有好事发生！”的雀跃', '一想到假期就忍不住嘴角上扬的明媚', '像剥开一颗水果硬糖般的单纯快乐']
+  },
+  lime: {
+    short: ['青柠气泡', '嫩芽晨露', '奇异果冰沙', '青苹果糖', '春日草坪', '微酸青梅'],
+    objects: ['冰镇青柠汽水', '刚冒头的新绿嫩芽', '酸甜青苹果', '饱满的奇异果果肉', '沾着露水的三叶草', '青梅果冻'],
+    scenes: ['春雨过后公园草坪散发的清新草香', '夏日午后拧开青柠苏打“嘶”的一声冒泡', '骑着单车穿过林荫道迎面吹来的风', '早起推开窗看见新叶发芽的小惊喜'],
+    fairy: ['树叶间蹦蹦跳跳的小青虫初探世界', '森林精灵挥动魔杖点亮的第一片嫩叶', '在三叶草丛里藏猫猫的萤火虫微光'],
+    mood: ['深吸一口气瞬间充满电的元气满满', '酸酸甜甜、带着一点小叛逆的鲜活', '换上轻便球鞋随时准备出发的轻快']
+  },
+  green: {
+    short: ['森林薄荷', '抹茶拿铁', '覆苔青石', '雨后松林', '绿叶低语', '翡翠溪谷'],
+    objects: ['微苦浓郁的抹茶', '揉碎的新鲜薄荷叶', '雨后青苔石阶', '挺拔的常青松针', '翠绿罗勒青酱', '温润翡翠'],
+    scenes: ['盛夏躲进幽深林荫听蝉鸣与叶擦声', '日式茶室里手捧温热抹茶碗的片刻安宁', '阵雨过后推开木屋窗户闻到的泥土芬芳', '沿着清凉山间小路漫无目的的散步'],
+    fairy: ['林间精灵踩过苔藓留下的轻盈足迹', '在常春藤缠绕的树屋里写下的秘密日记', '守护古老森林的绿叶悄悄眨了眨眼'],
+    mood: ['把喧嚣关在门外、好好深呼吸的疗愈', '如大树般沉稳又温柔的安心感', '让疲惫双眼瞬间舒展的满目清凉']
+  },
+  cyan: {
+    short: ['冰汽薄荷', '初霜玻璃窗', '冰川呼吸', '海盐苏打', '雪融薄冰', '浅滩波光'],
+    objects: ['冰镇薄荷苏打', '晶莹剔透的冰块', '海盐蓝柑橘汽水', '融雪后的浅溪水', '玻璃弹珠', '薄荷糖霜'],
+    scenes: ['盛夏拧开冰镇汽水瓶盖升起的清凉气泡', '冬日清晨推开窗呵出第一口白气的冰透晨光', '阳光穿透浅海珊瑚礁映出的碎银波光', '赤脚踩进微凉浪花边缘时泛起的白沫'],
+    fairy: ['冰川精灵落在玻璃窗上的一声轻叹', '人鱼在浅滩吐出的一串透明泡沫', '被晨风轻轻吹散的薄荷色云雾'],
+    mood: ['让燥热心绪瞬间降温的透心清凉', '像含着一颗薄荷糖般清爽自在的深呼吸', '澄澈得仿佛能望见心底的小小平静']
+  },
+  blue: {
+    short: ['晴空微风', '蓝莓冰沙', '海平线梦境', '水洗牛仔', '雨后晴天', '星夜湖面'],
+    objects: ['清澈海蓝宝石', '法式水洗牛仔布', '冰凉弹珠汽水', '满月下的深蓝湖面', '蓝铃花瓣', '钢笔蓝墨水'],
+    scenes: ['飞机冲破云层瞬间映入眼帘的无垠晴空', '傍晚海边吹着海风听潮汐起落的放空', '雷阵雨过后天空彻底放晴的那一抹湛蓝', '夏夜仰望银河时微凉而辽阔的夜风'],
+    fairy: ['衔着幸福飞过晴空的青鸟羽翼', '在无边海洋里边做梦边游弋的蓝鲸', '把天空折成纸飞机寄给远方的思念'],
+    mood: ['什么烦恼都能随海浪漂远的坦然', '让人想立刻买张车票去看海的自由', '清澈安静、独自待着也很舒服的时刻']
+  },
+  purple: {
+    short: ['薰衣草香囊', '紫藤花簪', '蓝花楹雨', '葡萄雪葩', '暮色紫霞', '水晶梦境'],
+    objects: ['干薰衣草香包', '清透紫水晶', '酸甜巨峰葡萄冰', '垂落摇曳的紫藤花', '微甜紫丁香香水', '蓝莓芝士慕斯'],
+    scenes: ['日落将尽、夜幕刚起时天空染上的神秘紫霞', '打开衣柜闻到夹在毛衣间的淡淡薰衣草香', '春风吹落蓝花楹花瓣铺满小径的瞬间', '黄昏听着黑胶唱片慢慢放空的微醺'],
+    fairy: ['魔女在满月夜遗落在屋顶的一缕裙摆', '藏在紫水晶深处的一场半梦半醒奇遇', '乘着紫藤花香悄悄造访梦境的精灵'],
+    mood: ['带一点小神秘、让人忍不住想靠近的优雅', '说不清是欢喜还是微愁的温柔心事', '既浪漫又从容的大人微醺时刻']
+  },
+  pink: {
+    short: ['蜜桃腮红', '樱花糖霜', '马卡龙微笑', '草莓棉花软糖', '绯红晚霞', '蔷薇花露'],
+    objects: ['水嫩蜜桃果肉', '蓬松草莓棉花软糖', '轻扫双颊的玫瑰腮红', '法式覆盆子马卡龙', '樱花花瓣雨', '甜美草莓奶昔'],
+    scenes: ['春风拂过樱花树下落在肩头的一片花瓣', '偷偷喜欢的人朝自己笑了一下时的脸红', '周末午后和闺蜜分享一块草莓奶油蛋糕', '少女合上日记本时嘴角藏不住的笑意'],
+    fairy: ['花神把晚霞揉碎洒在裙摆上的柔粉微光', '躲在糖果云朵里睡午觉的软绵绵梦境', '丘比特悄悄系在指尖的一根粉色丝带'],
+    mood: ['甜到心尖、想一直珍藏起来的小确幸', '“再多腻在一起五分钟嘛”的柔软撒娇', '温柔得像被世界轻轻拥抱的少女心']
+  }
+};
+
+function classifyHue(r, g, b) {
+  const [h, s, l] = rgbToHsl(r, g, b);
+  if (l >= 93 && s < 28) return { key: 'white', tone: '极浅柔白' };
+  if (l <= 14) return { key: 'black', tone: '深邃暗夜' };
+  if (s <= 11) return { key: l > 72 ? 'white' : (l < 28 ? 'black' : 'gray'), tone: '雅致灰调' };
+  let key = 'blue';
+  if (h < 14 || h >= 345) key = 'red';
+  else if (h < 40) key = 'orange';
+  else if (h < 64) key = 'yellow';
+  else if (h < 96) key = 'lime';
+  else if (h < 155) key = 'green';
+  else if (h < 192) key = 'cyan';
+  else if (h < 252) key = 'blue';
+  else if (h < 302) key = 'purple';
+  else key = 'pink';
+
+  let tone = '明润';
+  if (l >= 84) tone = '冰透极浅';
+  else if (l >= 68 && s < 48) tone = '柔雾粉彩';
+  else if (l <= 30) tone = '浓郁深邃';
+  else if (s < 32) tone = '复古低饱和';
+  else if (s >= 70) tone = '鲜活高饱和';
+  return { key, tone, h, s, l };
+}
+
+function pickMod(arr, seed, idx) {
+  return arr[(seed + idx * 7) % arr.length];
+}
+
+function generateFelissimoNames(r, g, b, offset) {
+  const info = classifyHue(r, g, b);
+  const lex = FELISSIMO_LEXICON[info.key];
+  const seed = (r * 31 + g * 17 + b * 13 + offset * 11) >>> 0;
+
+  let tonePrefix = '';
+  if (info.tone === '冰透极浅') tonePrefix = '清透如霜的';
+  else if (info.tone === '柔雾粉彩') tonePrefix = '像蒙着一层轻纱般柔和的';
+  else if (info.tone === '浓郁深邃') tonePrefix = '深沉而富有故事感的';
+  else if (info.tone === '复古低饱和') tonePrefix = '带着旧时光温柔滤镜的';
+  else if (info.tone === '鲜活高饱和') tonePrefix = '一眼就点亮心情的';
+
+  const s1 = pickMod(lex.short, seed, 0);
+  const s2 = pickMod(lex.short, seed, 1);
+  const s3 = pickMod(lex.short, seed, 2);
+  const s4 = pickMod(lex.short, seed, 3);
+  const s5 = pickMod(lex.short, seed, 4);
+  const s6 = pickMod(lex.short, seed, 5);
+
+  const obj1 = pickMod(lex.objects, seed, 0);
+  const obj2 = pickMod(lex.objects, seed, 2);
+  const sc1 = pickMod(lex.scenes, seed, 0);
+  const sc2 = pickMod(lex.scenes, seed, 1);
+  const fr1 = pickMod(lex.fairy, seed, 0);
+  const md1 = pickMod(lex.mood, seed, 0);
+
+  return [
+    { tag: '生活微景', short: s1, long: `${sc1}色` },
+    { tag: '感官通感', short: s2, long: `${tonePrefix}${obj1}色` },
+    { tag: '童话拟人', short: s3, long: `${fr1}色` },
+    { tag: '轻情绪', short: s4, long: `${md1}之色` },
+    { tag: '午后切片', short: s5, long: `${sc2}色` },
+    { tag: '物象诗意', short: s6, long: `令人忍不住想私藏的${obj2}色` }
+  ];
+}
+
+function renderGeneratedNames(autoTriggered) {
+  const [r, g, b] = lastTargetRgb;
+  const hex = rgbToHex(r, g, b);
+  const info = classifyHue(r, g, b);
+  const items = generateFelissimoNames(r, g, b, genSeedOffset);
+
+  const box = document.getElementById('genBox');
+  const title = document.getElementById('genTitle');
+  const sub = document.getElementById('genSub');
+  if (autoTriggered) {
+    title.textContent = `✨ 500 色中暂无极接近色（最高 ${lastTopSim.toFixed(1)}%）· 已按芬理希梦风格为你生成候选名`;
+  } else {
+    title.textContent = `✨ 芬理希梦风 · 灵感候选色名`;
+  }
+  sub.textContent = `色系判定：${info.tone} · 点击任意卡片一键复制`;
+
+  document.getElementById('genGrid').innerHTML = items.map(it => {
+    const fullCopy = `${it.short}｜${it.long} (${hex})`;
+    return `
+      <div class="gen-card" onclick="copyText('${escHtml(fullCopy).replace(/'/g, "\'")}', '已复制灵感色名：${escHtml(it.short)}')">
+        <div class="gen-swatch" style="background:${hex}"></div>
+        <div class="gen-body">
+          <div class="gen-title">${escHtml(it.short)} <span class="gen-tag">${it.tag}</span></div>
+          <div class="gen-long">${escHtml(it.long)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  box.style.display = 'block';
+}
+
+function openGeneratedNames() {
+  renderGeneratedNames(false);
+}
+
+function refreshGeneratedNames() {
+  genSeedOffset++;
+  renderGeneratedNames(lastTopSim < 85);
 }
 
 // --- Local Photo Color Picker (100% client-side HTML5 Canvas) ---
