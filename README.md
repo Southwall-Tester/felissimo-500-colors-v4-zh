@@ -359,7 +359,7 @@
 | 234 | <img src="swatches/234.svg" width="38" height="18" alt="#FFB942"> | `#FFB942` | MANGO MAGIC | **魔法芒果** | 魔法のマンゴー | 以甘甜浓郁的香气迷住你的诱惑芒果色 | 甘く濃厚な香りで魅了する、誘惑のマンゴー色 |  |
 | 235 | <img src="swatches/235.svg" width="38" height="18" alt="#FFA30A"> | `#FFA30A` | MANDARIN APEEL | **柑橘果皮** | マンダリンオレンジのピール | 夫人亲手做的，裹满砂糖的糖渍橙皮色 | マダムお手製、お砂糖をたっぷりまとったオレンジピールの色 |  |
 | 236 | <img src="swatches/236.svg" width="38" height="18" alt="#ED754F"> | `#ED754F` | CLEMENTINE DIVINE | **蜜柑之神** | ミカンの神様 | 捧在掌心的无籽蜜橘宝珠色 | 手のひらで包み込むクレメンティンのオーブ色 |  |
-| 237 | <img src="swatches/237.svg" width="38" height="18" alt="#EE8E89"> | `#EE8E89` | WATERMELON WASHOVER | **大口咬下的西瓜汁** | かぶりついたスイカのしずく | 夏天的味道，大口咬下西瓜时的汁水色 | 夏の味、かじりついたスイカのしずく色 |  |
+| 237 | <img src="swatches/237.svg" width="38" height="18" alt="#EE8E89"> | `#EE8E89` | WATERMELON WASHOVER | **西瓜汁滴** | かぶりついたスイカのしずく | 夏天的味道，大口咬下西瓜时的汁水色 | 夏の味、かじりついたスイカのしずく色 |  |
 | 238 | <img src="swatches/238.svg" width="38" height="18" alt="#FFA2A0"> | `#FFA2A0` | GUAVA GOODNESS | **番石榴的美德** | グアバの美徳 | 甜香只为你一人。番石榴的美德色 | 甘い香りはあなただけに。グアバの美徳色 |  |
 | 239 | <img src="swatches/239.svg" width="38" height="18" alt="#EE898F"> | `#EE898F` | JELLY JIGGLE | **弹润果冻** | ぷるぷるのゼリー | 羞红了脸颊，微微颤抖的蜜桃果冻色 | 恥じらいに頬を染めて、身をふるわせる桃のゼリー色 |  |
 | 240 | <img src="swatches/240.svg" width="38" height="18" alt="#F0757E"> | `#F0757E` | ROSE APPLE | **玫瑰色苹果** | バラ色のリンゴ | 熟得让人不禁期待起玫瑰色未来的苹果色 | バラ色の未来を期待してしまうほどに円熟したりんご色 |  |
