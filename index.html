@@ -533,6 +533,18 @@
     color: var(--muted);
   }
 
+  .card-dl-btn {
+    border: 1px solid var(--border);
+    background: #f9fafb;
+    color: var(--subtext);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 0.72rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .card-dl-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
   /* Single Unified Main Table */
   .table-wrap {
     background: var(--card);
@@ -778,6 +790,7 @@
           <th class="col-zh-long">中文长名</th>
           <th class="col-ja-long">日文名（官方博客/随附信息卡）</th>
           <th class="col-note">备注</th>
+          <th style="width:60px;">色卡</th>
         </tr>
       </thead>
       <tbody id="tableBody"></tbody>
@@ -3088,6 +3101,73 @@ function refreshGenNames() {
   syncGenUI();
 }
 
+function bestInk(hex) {
+  const [r, g, b] = hexToRgb(hex).map(v => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? '#111827' : '#FFFFFF';
+}
+
+function exportColorCardPNG(no) {
+  const c = COLOR_INDEX.find(x => x.no === no);
+  if (!c) return;
+  const W = 1080, H = 1440, pad = 64, swH = 840;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#FAFAF8';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = c.hex;
+  ctx.fillRect(pad, pad, W - pad * 2, swH);
+
+  const ink = bestInk(c.hex);
+  ctx.fillStyle = ink === '#FFFFFF' ? 'rgba(255,255,255,0.88)' : 'rgba(17,24,39,0.78)';
+  ctx.font = '600 28px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(`No.${c.no} · ${c.theme_zh} / ${c.theme}`, pad + 36, pad + 64);
+
+  ctx.fillStyle = '#111827';
+  ctx.font = '700 68px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(c.zh_short, pad, pad + swH + 102);
+
+  ctx.fillStyle = '#6B7280';
+  ctx.font = '500 28px "Segoe UI","PingFang SC",sans-serif';
+  ctx.fillText(`${c.en} · ${c.ja_short}`, pad, pad + swH + 154);
+
+  ctx.fillStyle = '#374151';
+  ctx.font = '400 28px "PingFang SC","Microsoft YaHei",sans-serif';
+  const desc = c.zh_long || '';
+  ctx.fillText(desc.slice(0, 32), pad, pad + swH + 216);
+  if (desc.length > 32) ctx.fillText(desc.slice(32, 64), pad, pad + swH + 256);
+
+  ctx.fillStyle = '#9CA3AF';
+  ctx.font = '400 22px "Hiragino Sans","Meiryo",sans-serif';
+  ctx.fillText((c.ja_long || '').slice(0, 42), pad, pad + swH + 302);
+
+  ctx.fillStyle = '#E5E7EB';
+  ctx.fillRect(pad, H - 156, W - pad * 2, 2);
+
+  ctx.fillStyle = '#111827';
+  ctx.font = '700 32px Consolas,Monaco,monospace';
+  ctx.fillText(c.hex, pad, H - 96);
+  ctx.fillStyle = '#6B7280';
+  ctx.font = '400 26px Consolas,Monaco,monospace';
+  ctx.fillText(`RGB(${c.rgb.join(', ')})`, pad, H - 56);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#9CA3AF';
+  ctx.font = '600 24px "Segoe UI",sans-serif';
+  ctx.fillText('FELISSIMO 500 · TOKYO SEEDS', W - pad, H - 56);
+
+  const a = document.createElement('a');
+  a.download = `No${String(c.no).padStart(3, '0')}_${c.zh_short}_${c.hex.slice(1)}.png`;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+  copyText(c.hex, `已下载色卡：${c.zh_short} (${c.hex})`);
+}
+
 let viewMode = 'table';
 function setViewMode(mode) {
   viewMode = mode;
@@ -3124,7 +3204,10 @@ function renderGallery(rows, targetHex) {
           <div class="color-card-long">${escHtml(c.zh_long)}</div>
           <div class="color-card-foot">
             <span style="font-family:Consolas,monospace;">rgb(${c.rgb[0]}, ${c.rgb[1]}, ${c.rgb[2]})</span>
-            <span>${renderBadge(c.note_type)}</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              ${renderBadge(c.note_type)}
+              <button type="button" class="card-dl-btn" onclick="exportColorCardPNG(${c.no})" title="下载 1080×1440 高清色卡 PNG">存图</button>
+            </span>
           </div>
         </div>
       </div>`;
@@ -3196,7 +3279,7 @@ function renderApp() {
     syncGenUI();
 
     if (!ranked.length) {
-      tbody.innerHTML = '<tr><td colspan="12" class="empty-state">当前筛选条件下没有颜色，试试切换「全部主题」或「全部材质」。</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="13" class="empty-state">当前筛选条件下没有颜色，试试切换「全部主题」或「全部材质」。</td></tr>';
       renderGallery([], targetHex);
       return;
     }
@@ -3225,6 +3308,7 @@ function renderApp() {
         <td class="col-zh-long">${escHtml(c.zh_long)}</td>
         <td class="col-ja-long">${escHtml(c.ja_long)}</td>
         <td class="col-note">${renderBadge(c.note_type)}</td>
+        <td><button type="button" class="card-dl-btn" onclick="exportColorCardPNG(${c.no})" title="下载高清色卡 PNG">存图</button></td>
       </tr>
     `).join('');
   } else {
@@ -3240,7 +3324,7 @@ function renderApp() {
     document.getElementById('countStats').textContent = `显示 ${filtered.length} / 500 色`;
 
     if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="12" class="empty-state">没有找到匹配的颜色。试试输入色值（如 <code>#F18C4B</code> / <code>241, 140, 75</code>）或中文颜色描述（如 <code>偏灰的浅蓝绿</code>、<code>很深的暖酒红</code>）。</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="13" class="empty-state">没有找到匹配的颜色。试试输入色值（如 <code>#F18C4B</code> / <code>241, 140, 75</code>）或中文颜色描述（如 <code>偏灰的浅蓝绿</code>、<code>很深的暖酒红</code>）。</td></tr>';
       renderGallery([], null);
       return;
     }
@@ -3269,6 +3353,7 @@ function renderApp() {
         <td class="col-zh-long">${escHtml(c.zh_long)}</td>
         <td class="col-ja-long">${escHtml(c.ja_long)}</td>
         <td class="col-note">${renderBadge(c.note_type)}</td>
+        <td><button type="button" class="card-dl-btn" onclick="exportColorCardPNG(${c.no})" title="下载高清色卡 PNG">存图</button></td>
       </tr>
     `).join('');
   }
