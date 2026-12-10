@@ -294,6 +294,127 @@
     0% { background: #fef08a; }
     100% { background: transparent; }
   }
+  .photo-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    display: none;
+  }
+  .photo-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+  }
+  .photo-head strong {
+    font-size: 0.96rem;
+  }
+  .photo-drop {
+    border: 2px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 24px 16px;
+    text-align: center;
+    color: var(--muted);
+    background: #f8fafc;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .photo-drop.dragover {
+    border-color: var(--accent);
+    background: #eff6ff;
+    color: var(--accent);
+  }
+  .photo-stage {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .canvas-wrap {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    margin: 0 auto;
+    line-height: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #f3f4f6;
+  }
+  #photoCanvas {
+    display: block;
+    max-width: 100%;
+    max-height: 420px;
+    cursor: crosshair;
+  }
+  .pick-marker {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1.5px #111827, 0 2px 6px rgba(0,0,0,0.35);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    display: none;
+  }
+  .hover-tip {
+    position: absolute;
+    pointer-events: none;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(17, 24, 39, 0.9);
+    color: #fff;
+    font-size: 0.76rem;
+    font-family: Consolas, Monaco, monospace;
+    white-space: nowrap;
+    z-index: 5;
+  }
+  .hover-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid rgba(255,255,255,0.5);
+  }
+  .dominant-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .dom-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: #fff;
+    cursor: pointer;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 0.8rem;
+    color: var(--text);
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .dom-chip:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .dom-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.15);
+  }
   .table-wrap {
     background: var(--card);
     border: 1px solid var(--border);
@@ -478,6 +599,8 @@
 
   <div class="toolbar">
     <input type="color" id="rgbPicker" class="rgb-picker" value="#ef787e" title="点击取色查找最相近颜色" oninput="onPickerChange()">
+    <button type="button" onclick="togglePhotoPanel()" id="photoBtn" title="上传照片、拖拽或 Ctrl+V 粘贴截图取色">📷 照片取色</button>
+    <input type="file" id="photoFile" accept="image/*" style="display:none" onchange="onPhotoFileChange(event)">
     <input type="text" id="searchInput" placeholder="搜名称/色号，或输 RGB (241,140,75) / HEX (#F18C4B) 查相近色…" oninput="handleSearch()">
     <select id="themeSelect" onchange="handleSearch()">
       <option value="">全部 25 个主题（500色）</option><option value="Spring">01. 春日 / Spring (No.1-20)</option><option value="Wanderlust">02. 旅心 / Wanderlust (No.21-40)</option><option value="Fun">03. 欢趣 / Fun (No.41-60)</option><option value="Summer">04. 盛夏 / Summer (No.61-80)</option><option value="URBAN">05. 都会 / URBAN (No.81-100)</option><option value="Atelier">06. 画室 / Atelier (No.101-120)</option><option value="Autumn">07. 金秋 / Autumn (No.121-140)</option><option value="Love">08. 爱恋 / Love (No.141-160)</option><option value="MORNING">09. 清晨 / MORNING (No.161-180)</option><option value="HAPPY WINTER">10. 欢愉冬日 / HAPPY WINTER (No.181-200)</option><option value="SWEETS">11. 甜点 / SWEETS (No.201-220)</option><option value="FRUITFUL">12. 鲜果 / FRUITFUL (No.221-240)</option><option value="MOOD">13. 心绪 / MOOD (No.241-260)</option><option value="TROPICAL">14. 热带 / TROPICAL (No.261-280)</option><option value="HOME">15. 温馨家园 / HOME (No.281-300)</option><option value="FOREST">16. 森林 / FOREST (No.301-320)</option><option value="SOPHISTICATED">17. 雅致 / SOPHISTICATED (No.321-340)</option><option value="EVENING">18. 暮色 / EVENING (No.341-360)</option><option value="BLISS">19. 至福 / BLISS (No.361-380)</option><option value="GRACE">20. 优雅 / GRACE (No.381-400)</option><option value="COMFORT">21. 惬意 / COMFORT (No.401-420)</option><option value="SERENITY">22. 静谧 / SERENITY (No.421-440)</option><option value="MIDNIGHT">23. 午夜 / MIDNIGHT (No.441-460)</option><option value="PARTY">24. 派对 / PARTY (No.461-480)</option><option value="STARLIGHT">25. 星光 / STARLIGHT (No.481-500)</option>
@@ -492,6 +615,30 @@
     <button type="button" onclick="resetFilters()">重置</button>
     <span class="stats" id="countStats">显示 500 / 500 色</span>
   </div>
+
+  <section class="photo-panel" id="photoPanel">
+    <div class="photo-head">
+      <strong>照片取色匹配</strong>
+      <span style="color:var(--muted);">纯浏览器本地读取，照片不上传服务器｜点击照片任意位置即可吸色查色名，也支持直接 <code>Ctrl+V</code> 粘贴截图</span>
+      <span style="margin-left:auto;display:inline-flex;gap:8px;">
+        <button type="button" onclick="document.getElementById('photoFile').click()" style="height:30px;padding:0 10px;border:1px solid #d1d5db;border-radius:6px;background:#fff;cursor:pointer;font-size:0.82rem;">选择图片</button>
+        <button type="button" onclick="closePhotoPanel()" style="height:30px;padding:0 10px;border:1px solid #d1d5db;border-radius:6px;background:#fff;cursor:pointer;font-size:0.82rem;">收起</button>
+      </span>
+    </div>
+    <div class="photo-drop" id="photoDrop" onclick="document.getElementById('photoFile').click()">
+      点击选择本地照片、把图片拖到这里，或直接按 <strong>Ctrl + V</strong> 粘贴截图
+    </div>
+    <div class="photo-stage" id="photoStage">
+      <div style="text-align:center;">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="photoCanvas"></canvas>
+          <div class="pick-marker" id="pickMarker"></div>
+          <div class="hover-tip" id="hoverTip"><span class="hover-dot" id="hoverDot"></span><span id="hoverText"></span></div>
+        </div>
+      </div>
+      <div class="dominant-bar" id="dominantBar"></div>
+    </div>
+  </section>
 
   <div class="rgb-panel rgb-results" id="rgbResults" style="margin-top:0;border-top:none;padding-top:16px;">
     <div class="rgb-target-bar" id="rgbTargetBar"></div>
@@ -6814,6 +6961,182 @@ function copyHex(hex) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
 }
+
+// --- Local Photo Color Picker (100% client-side HTML5 Canvas) ---
+let photoCtx = null;
+
+function togglePhotoPanel() {
+  const panel = document.getElementById('photoPanel');
+  const isOpen = panel.style.display === 'block';
+  panel.style.display = isOpen ? 'none' : 'block';
+}
+
+function closePhotoPanel() {
+  document.getElementById('photoPanel').style.display = 'none';
+}
+
+function onPhotoFileChange(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (file) loadImageFile(file);
+  ev.target.value = '';
+}
+
+function loadImageFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  document.getElementById('photoPanel').style.display = 'block';
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.getElementById('photoCanvas');
+    const maxW = 1000, maxH = 640;
+    let w = img.naturalWidth, h = img.naturalHeight;
+    const scale = Math.min(1, maxW / w, maxH / h);
+    w = Math.max(1, Math.round(w * scale));
+    h = Math.max(1, Math.round(h * scale));
+    canvas.width = w;
+    canvas.height = h;
+    photoCtx = canvas.getContext('2d', { willReadFrequently: true });
+    photoCtx.drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+
+    document.getElementById('photoDrop').style.display = 'none';
+    document.getElementById('photoStage').style.display = 'flex';
+    document.getElementById('pickMarker').style.display = 'none';
+    extractDominantColors(canvas, photoCtx);
+  };
+  img.src = url;
+}
+
+function sampleAreaRgb(ctx, x, y, w, h) {
+  // Average 3x3 patch around clicked pixel to reduce sensor noise
+  const x0 = Math.max(0, x - 1), y0 = Math.max(0, y - 1);
+  const x1 = Math.min(w - 1, x + 1), y1 = Math.min(h - 1, y + 1);
+  const sw = x1 - x0 + 1, sh = y1 - y0 + 1;
+  const data = ctx.getImageData(x0, y0, sw, sh).data;
+  let r = 0, g = 0, b = 0, n = sw * sh;
+  for (let i = 0; i < data.length; i += 4) {
+    r += data[i];
+    g += data[i + 1];
+    b += data[i + 2];
+  }
+  return [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
+}
+
+function extractDominantColors(canvas, ctx) {
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const step = Math.max(4, Math.floor((data.length / 4) / 3000)) * 4;
+  const buckets = new Map();
+  for (let i = 0; i < data.length; i += step) {
+    if (data[i + 3] < 128) continue;
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const key = `${r >> 4},${g >> 4},${b >> 4}`;
+    const cur = buckets.get(key) || { count: 0, r: 0, g: 0, b: 0 };
+    cur.count++; cur.r += r; cur.g += g; cur.b += b;
+    buckets.set(key, cur);
+  }
+  const sorted = Array.from(buckets.values())
+    .sort((a, b) => b.count - a.count)
+    .map(b => [Math.round(b.r / b.count), Math.round(b.g / b.count), Math.round(b.b / b.count)]);
+
+  const picked = [];
+  for (const rgb of sorted) {
+    const lab = rgbToLab(rgb[0], rgb[1], rgb[2]);
+    if (picked.every(p => ciede2000(lab, p.lab) > 12)) {
+      picked.push({ rgb, hex: rgbToHex(rgb[0], rgb[1], rgb[2]), lab });
+      if (picked.length >= 6) break;
+    }
+  }
+  const bar = document.getElementById('dominantBar');
+  bar.innerHTML = '<span>照片主色（点击一键匹配）：</span>' + picked.map(p =>
+    `<button type="button" class="dom-chip" onclick="applyPickedRgb(${p.rgb[0]},${p.rgb[1]},${p.rgb[2]})" title="点击按此主色查找最相近颜色"><span class="dom-dot" style="background:${p.hex}"></span>${p.hex}</button>`
+  ).join('');
+}
+
+function applyPickedRgb(r, g, b) {
+  document.getElementById('searchInput').value = `rgb(${r}, ${g}, ${b})`;
+  handleSearch();
+}
+
+(function initPhotoEvents() {
+  const canvas = document.getElementById('photoCanvas');
+  const wrap = document.getElementById('canvasWrap');
+  const marker = document.getElementById('pickMarker');
+  const tip = document.getElementById('hoverTip');
+  const tipDot = document.getElementById('hoverDot');
+  const tipText = document.getElementById('hoverText');
+
+  function getCanvasPos(ev) {
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.max(0, Math.min(canvas.width - 1, Math.floor((ev.clientX - rect.left) * canvas.width / rect.width)));
+    const y = Math.max(0, Math.min(canvas.height - 1, Math.floor((ev.clientY - rect.top) * canvas.height / rect.height)));
+    return { x, y, relX: ev.clientX - rect.left, relY: ev.clientY - rect.top, rect };
+  }
+
+  canvas.addEventListener('mousemove', ev => {
+    if (!photoCtx) return;
+    const pos = getCanvasPos(ev);
+    const [r, g, b] = sampleAreaRgb(photoCtx, pos.x, pos.y, canvas.width, canvas.height);
+    const hex = rgbToHex(r, g, b);
+    tipDot.style.background = hex;
+    tipText.textContent = `${hex} (${r},${g},${b})`;
+    tip.style.display = 'inline-flex';
+    const left = Math.min(pos.rect.width - 155, Math.max(6, pos.relX + 12));
+    const top = pos.relY > 36 ? pos.relY - 30 : pos.relY + 14;
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  });
+
+  canvas.addEventListener('mouseleave', () => {
+    tip.style.display = 'none';
+  });
+
+  canvas.addEventListener('click', ev => {
+    if (!photoCtx) return;
+    const pos = getCanvasPos(ev);
+    const [r, g, b] = sampleAreaRgb(photoCtx, pos.x, pos.y, canvas.width, canvas.height);
+    marker.style.left = pos.relX + 'px';
+    marker.style.top = pos.relY + 'px';
+    marker.style.background = rgbToHex(r, g, b);
+    marker.style.display = 'block';
+    applyPickedRgb(r, g, b);
+  });
+
+  // Drag & drop on dropzone or panel
+  const panel = document.getElementById('photoPanel');
+  const drop = document.getElementById('photoDrop');
+  ['dragenter', 'dragover'].forEach(evt => {
+    panel.addEventListener(evt, e => {
+      e.preventDefault();
+      drop.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach(evt => {
+    panel.addEventListener(evt, e => {
+      e.preventDefault();
+      drop.classList.remove('dragover');
+    });
+  });
+  panel.addEventListener('drop', e => {
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) loadImageFile(file);
+  });
+
+  // Global Ctrl+V paste screenshot support
+  window.addEventListener('paste', e => {
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (const item of items) {
+      if (item.type && item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) {
+          e.preventDefault();
+          loadImageFile(file);
+          break;
+        }
+      }
+    }
+  });
+})();
 </script>
 </body>
 </html>
