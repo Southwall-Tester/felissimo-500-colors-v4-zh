@@ -3167,53 +3167,96 @@ function bestInk(hex) {
 }
 
 function renderColorCardCanvas(c) {
-  const W = 1080, H = 1440, pad = 64, swH = 840;
+  const W = 1080, H = 1440, swH = 850, pad = 68;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  ctx.fillStyle = '#FAFAF8';
-  ctx.fillRect(0, 0, W, H);
+  // Full-bleed color top
   ctx.fillStyle = c.hex;
-  ctx.fillRect(pad, pad, W - pad * 2, swH);
+  ctx.fillRect(0, 0, W, swH);
+  const grad = ctx.createLinearGradient(0, 0, 0, swH);
+  grad.addColorStop(0, 'rgba(255,255,255,0.06)');
+  grad.addColorStop(0.7, 'rgba(0,0,0,0)');
+  grad.addColorStop(1, 'rgba(0,0,0,0.05)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, swH);
 
   const ink = bestInk(c.hex);
-  ctx.fillStyle = ink === '#FFFFFF' ? 'rgba(255,255,255,0.88)' : 'rgba(17,24,39,0.78)';
-  ctx.font = '600 28px "PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.fillText(`No.${c.no} · ${c.theme_zh} / ${c.theme}`, pad + 36, pad + 64);
+  const inkSoft = ink === '#FFFFFF' ? 'rgba(255,255,255,0.80)' : 'rgba(17,24,39,0.62)';
+  ctx.fillStyle = inkSoft;
+  ctx.font = '500 24px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`No.${String(c.no).padStart(3, '0')}  ·  ${c.theme_zh} ${c.theme}`, pad, 64);
+  ctx.textAlign = 'right';
+  ctx.font = '500 23px Consolas,Monaco,monospace';
+  ctx.fillText(c.hex, W - pad, 64);
+  ctx.textAlign = 'left';
 
-  ctx.fillStyle = '#111827';
-  ctx.font = '700 68px "PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.fillText(c.zh_short, pad, pad + swH + 102);
+  // Warm ivory museum paper bottom
+  ctx.fillStyle = '#FCFBF8';
+  ctx.fillRect(0, swH, W, H - swH);
 
-  ctx.fillStyle = '#6B7280';
-  ctx.font = '500 28px "Segoe UI","PingFang SC",sans-serif';
-  ctx.fillText(`${c.en} · ${c.ja_short}`, pad, pad + swH + 154);
-
-  ctx.fillStyle = '#374151';
-  ctx.font = '400 28px "PingFang SC","Microsoft YaHei",sans-serif';
-  const desc = c.zh_long || '';
-  ctx.fillText(desc.slice(0, 32), pad, pad + swH + 216);
-  if (desc.length > 32) ctx.fillText(desc.slice(32, 64), pad, pad + swH + 256);
-
-  ctx.fillStyle = '#9CA3AF';
-  ctx.font = '400 22px "Hiragino Sans","Meiryo",sans-serif';
-  ctx.fillText((c.ja_long || '').slice(0, 42), pad, pad + swH + 302);
-
-  ctx.fillStyle = '#E5E7EB';
-  ctx.fillRect(pad, H - 156, W - pad * 2, 2);
-
-  ctx.fillStyle = '#111827';
-  ctx.font = '700 32px Consolas,Monaco,monospace';
-  ctx.fillText(c.hex, pad, H - 96);
-  ctx.fillStyle = '#6B7280';
-  ctx.font = '400 26px Consolas,Monaco,monospace';
-  ctx.fillText(`RGB(${c.rgb.join(', ')})`, pad, H - 56);
+  // Title Row: Serif Chinese Name (left) + Light English (right, same baseline)
+  const titleY = swH + 112;
+  ctx.fillStyle = '#18181B';
+  ctx.font = '700 64px "Songti SC","STSong","SimSun","PingFang SC",serif';
+  ctx.fillText(c.zh_short, pad, titleY);
+  const nameW = ctx.measureText(c.zh_short).width;
 
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#9CA3AF';
-  ctx.font = '600 24px "Segoe UI",sans-serif';
-  ctx.fillText('FELISSIMO 500 · TOKYO SEEDS', W - pad, H - 56);
+  ctx.fillStyle = '#9A948C';
+  ctx.font = '400 23px "Segoe UI","PingFang SC",sans-serif';
+  const maxAltW = (W - pad * 2) - nameW - 32;
+  let enTrim = c.en || '';
+  while (enTrim.length > 6 && ctx.measureText(enTrim).width > maxAltW) enTrim = enTrim.slice(0, -2) + '…';
+  ctx.fillText(enTrim, W - pad, titleY - 4);
+  ctx.textAlign = 'left';
+
+  ctx.fillStyle = '#ECE8E1';
+  ctx.fillRect(pad, titleY + 34, W - pad * 2, 1.5);
+
+  // Poetic long name with colored vertical accent bar
+  const quotePadX = pad + 26;
+  const maxW = W - quotePadX - pad;
+  ctx.fillStyle = '#2C2A29';
+  ctx.font = '400 31px "Songti SC","STSong","SimSun","PingFang SC",serif';
+  const lines = [];
+  let cur = '';
+  for (const ch of Array.from(c.zh_long || '')) {
+    if (ctx.measureText(cur + ch).width > maxW && cur) { lines.push(cur); cur = ch; }
+    else cur += ch;
+  }
+  if (cur) lines.push(cur);
+  const shown = lines.slice(0, 3);
+
+  const zoneTop = titleY + 62, zoneBottom = H - 108;
+  const blockH = shown.length * 48 + (c.ja_long ? 46 : 0);
+  const startY = zoneTop + Math.max(18, Math.floor((zoneBottom - zoneTop - blockH) / 2)) + 26;
+
+  ctx.fillStyle = c.hex;
+  ctx.fillRect(pad, startY - 28, 5, shown.length * 48 - 10);
+
+  let y = startY;
+  ctx.fillStyle = '#2C2A29';
+  for (const ln of shown) { ctx.fillText(ln, quotePadX, y); y += 48; }
+  if (c.ja_long) {
+    ctx.fillStyle = '#8C857B';
+    ctx.font = '400 22px "Hiragino Sans","Meiryo","PingFang SC",sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(c.ja_long.slice(0, 38), W - pad, y + 8);
+    ctx.textAlign = 'left';
+  }
+
+  // Minimalist Footer
+  ctx.fillStyle = '#A8A29E';
+  ctx.font = '500 21px Consolas,Monaco,monospace';
+  ctx.fillText(`${c.hex}   RGB ${c.rgb.join(', ')}`, pad, H - 52);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#B5AEA6';
+  ctx.font = '500 21px "Segoe UI",sans-serif';
+  ctx.fillText('FELISSIMO 500 · TOKYO SEEDS', W - pad, H - 52);
+  ctx.textAlign = 'left';
   return canvas;
 }
 
