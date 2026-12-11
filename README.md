@@ -1,12 +1,12 @@
 # FELISSIMO 500色彩色铅笔（第4代 TOKYO SEEDS）中日英完整色卡一览
 
 ## 📖 项目缘起
-鄙人从小就被这套 500 色铅笔种草；长大后掌握了 LLM 的禁忌力量，终于决定圆梦，对全套色卡进行数字化整理与扩展。实际体验下来，Gemini 在文本梳理与文案审美上远超预期（全方面超越GPT），本项目也成为了我的第一个 Gemini 实战成果。
+鄙人从小就被这套 500 色铅笔种草；长大后掌握了 LLM 的禁忌力量，终于决定圆梦，对全套色卡进行数字化整理与扩展。实际体验下来，Gemini 在文本梳理与文案审美上远超预期（大幅优于 GPT），本项目也成为了我的第一个 Gemini 实战成果。
 
 ## 🎨 收录内容
 FELISSIMO（芬理希梦）500色彩色铅笔 · 第4代 TOKYO SEEDS 全 25 个主题、500 种颜色的非官方整理与简体中文精翻版（中日英对照）。  
 - 👉 **[点击打开在线交互色卡](https://southwall-tester.github.io/felissimo-500-colors-v4-zh/)**  
-- 也欢迎前往我制作的 color-atlas-zh 项目，一个多色池中文色彩图鉴与设计工作台 **[点击前往 color-atlas-zh ](https://github.com/Southwall-Tester/color-atlas-zh)** 👈
+- 也欢迎前往我制作的 color-atlas-zh 项目，一个多色池中文色彩图鉴与设计工作台 **[点击前往 color-atlas-zh](https://github.com/Southwall-Tester/color-atlas-zh)** 👈
 
 ## 在线交互功能亮点
 
